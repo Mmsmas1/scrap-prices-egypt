@@ -2,7 +2,7 @@
  "source": "khurda.net",
  "source_url": "https://khurda.net/",
  "price_basis": "سعر التاجر (للكميات من 100 كيلو فأكثر)، استرشادي",
- "updated": "2026-12-02T18:58:17.280100+00:00",
+ "updated": "2026-12-02T22:03:23.577429+00:00",
  "source_updated": "2026-12-02T16:20:07+02:00",
  "prices": {
   "fe-mix": 19.0,
@@ -74,7 +74,5 @@
   "el-ph-a",
   "el-ph-b"
  ],
- "warnings": [
-  "scrap-cast-iron: <urlopen error _ssl.c:994: The handshake operation timed out>"
- ]
+ "warnings": []
 }
