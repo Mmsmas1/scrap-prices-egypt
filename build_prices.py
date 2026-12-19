@@ -29,9 +29,16 @@ for did, name in MAP.items():
     if it["page_updated"]: dates.append(it["page_updated"])
 if len(prices) < len(MAP) - 2 or not dates:
     print("TOO MANY MISSING, not publishing:", errs); sys.exit(1)
+now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+try: prev = json.load(open("prices.json", encoding="utf-8"))
+except Exception: prev = {}
+# prices_changed_at moves only when the published prices actually change; otherwise it is carried forward.
+same = (prev.get("prices") == prices and prev.get("hi") == hi and prev.get("source_status") == changes)
+changed_at = prev.get("prices_changed_at") if same else None
+if not changed_at: changed_at = now
 out = {"source":"khurda.net","source_url":"https://khurda.net/","price_basis":"سعر التاجر (للكميات من 100 كيلو فأكثر)، استرشادي",
-       "updated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-       "source_updated": max(dates), "prices": prices, "hi": hi, "source_status": changes,
+       "updated": now,
+       "source_updated": max(dates), "prices_changed_at": changed_at, "prices": prices, "hi": hi, "source_status": changes,
        "no_source": NOSRC, "warnings": errs}
 json.dump(out, open("prices.json","w",encoding="utf-8"), ensure_ascii=False, indent=1)
 print("ok", len(prices), "prices; warnings:", errs)

@@ -86,7 +86,7 @@ const fmt=n=>Number(n).toLocaleString('en-US');
 const KEY='scrapReelEdits';
 let EDITS={};try{EDITS=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const saveE=()=>{try{localStorage.setItem(KEY,JSON.stringify(EDITS))}catch(e){}};
-let FEED={updated:null,source_updated:null,ok:false,err:'',checked:0};
+let FEED={updated:null,source_updated:null,prices_changed_at:null,ok:false,err:'',checked:0};
 const eff=i=>EDITS[i.id]?EDITS[i.id].v:i.price;
 const priced=()=>ITEMS.filter(i=>eff(i)!=null);
 const P=id=>{const i=ITEMS.find(x=>x.id===id);return eff(i)};
@@ -100,7 +100,7 @@ const chgHtml=i=>{if(EDITS[i.id])return '';const c=chgOf(i);if(!c)return '<span 
 let tab='home',cat='الكل',q='',editing=null,firstLoad=true;
 const stats=[['نحاس أحمر','cu-red','#ff8a5b'],['نحاس أصفر','cu-yel','#ffc857'],['ألمنيوم طري','al-soft','#5bc0ff'],['حديد خردة مميز','fe-top','#8be28b']];
 const when=t=>t?new Date(t).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):'غير معروف';
-const stat=()=>FEED.ok?`<p class=sr-status>آخر تحديث للأسعار: ${when(FEED.updated)} · الصفحة بتفحص كل ٥ دقايق</p>`:`<p class="sr-status err">${FEED.checked?'تعذر جلب الأسعار: '+FEED.err:'جاري جلب الأسعار…'}</p>`;
+const stat=()=>FEED.ok?`<p class=sr-status>آخر فحص للأسعار: ${when(FEED.updated)} · آخر تغيّر في الأسعار: ${when(FEED.prices_changed_at)} · الصفحة بتفحص كل ٥ دقايق</p>`:`<p class="sr-status err">${FEED.checked?'تعذر جلب الأسعار: '+FEED.err:'جاري جلب الأسعار…'}</p>`;
 function view(){
  if(tab==='home'){
   const bars=priced().filter(i=>i.unit==='كيلو'&&eff(i)>=40).sort((a,b)=>eff(b)-eff(a)),mx=bars.length?eff(bars[0]):1;
@@ -113,7 +113,7 @@ function view(){
   if(sortBy==='recent')l.sort((x,y)=>((HIST[y.id]&&HIST[y.id].prev!=null?HIST[y.id].ts:0)||0)-((HIST[x.id]&&HIST[x.id].prev!=null?HIST[x.id].ts:0)||0));
   const ne=Object.keys(EDITS).length;
   return `<div class=sr-page><div class=sr-hello><h1>كل الأسعار</h1></div>${stat()}<input class=sr-search id=q placeholder="دوّر على صنف" value="${q}"><div class=sr-tools><select class=sr-sel id=so aria-label="الترتيب"><option value=def ${sortBy==='def'?'selected':''}>الترتيب الافتراضي</option><option value=hi ${sortBy==='hi'?'selected':''}>الأعلى سعرًا</option><option value=lo ${sortBy==='lo'?'selected':''}>الأقل سعرًا</option><option value=recent ${sortBy==='recent'?'selected':''}>الأحدث تغيّرًا</option></select><button class=sr-csv id=csv>تصدير CSV</button></div><div class=sr-chips>${cats.map(c=>`<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('')}</div><div class=sr-list>${l.map((i,n)=>{const p=eff(i),ed=EDITS[i.id];return `<div class="sr-card sr-row" style="animation-delay:${Math.min(n,12)*40}ms"><div><div class=sr-row-name>${i.name}</div><div class=sr-row-cat>${i.cat}</div>${p!=null?chgHtml(i):''}</div>${editing===i.id?`<div><input class=sr-inp id=ei type=number inputmode=decimal step=any value="${p??''}"> <button class=sr-reset data-save="${i.id}" style="margin:0;min-height:36px">حفظ</button></div>`:`<button class=sr-edit data-e="${i.id}" title="اضغط لتعديل السعر">${p!=null?`<div class=sr-row-price>${fmt(p)}<small> ج/${i.unit}</small>${!ed&&i.hi!=null?`<em>إلى ${fmt(i.hi)}</em>`:''}${ed?'<span class=sr-mod>معدّل من عندك</span>':''}</div>`:`<div class=sr-row-none>من غير سعر · اضغط للتعديل</div>`}</button>`}</div>`}).join('')}</div>${ne?`<button class=sr-reset data-reset>رجّع الأسعار الأصلية (${ne})</button>`:''}</div>`;}
- return `<div class=sr-page><div class=sr-hello><h1>المصدر والتحديث</h1></div><div class="sr-card sr-about"><p><b>المصدر:</b> موقع خردة دوت نت (khurda.net)، موقع تجاري غير رسمي.</p><p><b>نوع السعر:</b> سعر التاجر للكميات من ١٠٠ كيلو فأكتر، واسترشادي.</p><p><b>آخر تحديث للأسعار:</b> ${when(FEED.updated)}</p><p><b>وقت المصدر:</b> ${when(FEED.source_updated)}</p><p>الأسعار بتتحدث تلقائي من GitHub، والصفحة بتفحص كل ٥ دقايق. الأصناف اللي من غير سعر المصدر مش بيسعّرها. تقدر تعدّل أي سعر من تاب الأسعار وبيتحفظ على جهازك لحد ما المصدر يغيّر السعر.</p><p>التغير وآخر تغيّر محسوبين على جهازك من أول مرة فتحت فيها الصفحة، وبيظهروا لما المصدر يغيّر سعر.</p><p><a href="classic.html" style="color:#8fb0ff">الصفحة القديمة</a></p></div></div>`;
+ return `<div class=sr-page><div class=sr-hello><h1>المصدر والتحديث</h1></div><div class="sr-card sr-about"><p><b>المصدر:</b> موقع خردة دوت نت (khurda.net)، موقع تجاري غير رسمي.</p><p><b>نوع السعر:</b> سعر التاجر للكميات من ١٠٠ كيلو فأكتر، واسترشادي.</p><p><b>آخر فحص للأسعار:</b> ${when(FEED.updated)}</p><p><b>آخر تغيّر في الأسعار:</b> ${when(FEED.prices_changed_at)}</p><p><b>وقت المصدر:</b> ${when(FEED.source_updated)}</p><p>الأسعار بتتحدث تلقائي من GitHub، والصفحة بتفحص كل ٥ دقايق. الأصناف اللي من غير سعر المصدر مش بيسعّرها. تقدر تعدّل أي سعر من تاب الأسعار وبيتحفظ على جهازك لحد ما المصدر يغيّر السعر.</p><p>التغير وآخر تغيّر محسوبين على جهازك من أول مرة فتحت فيها الصفحة، وبيظهروا لما المصدر يغيّر سعر.</p><p><a href="classic.html" style="color:#8fb0ff">الصفحة القديمة</a></p></div></div>`;
 }
 function pill(){const el=document.querySelector('.sr-tabs button.on'),p=document.querySelector('.sr-pill'),a=el.parentElement.getBoundingClientRect(),b=el.getBoundingClientRect();p.style.width=b.width+'px';p.style.height=b.height+'px';p.style.transform=`translate(${b.left-a.left}px,${b.top-a.top}px)`}
 function anim(){
@@ -149,7 +149,7 @@ async function pull(){
  for(const u of urls){try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('حالة '+r.status);j=await r.json();break}catch(e){err=e.message}}
  FEED.checked=Date.now();
  if(!j){FEED.ok=false;FEED.err=err;}else{
-  FEED.ok=true;FEED.updated=j.updated;FEED.source_updated=j.source_updated;
+  FEED.ok=true;FEED.updated=j.updated;FEED.source_updated=j.source_updated;FEED.prices_changed_at=j.prices_changed_at;
   ITEMS.forEach(i=>{const p=j.prices&&j.prices[i.id],h=j.hi&&j.hi[i.id];const np=(p==null||isNaN(Number(p)))?null:Number(p);i.price=np;i.hi=(h==null)?null:Number(h);
     const e=EDITS[i.id];if(e&&e.feed!==np){delete EDITS[i.id]}
     if(np!=null){const h=HIST[i.id];if(!h)HIST[i.id]={price:np,prev:null,ts:Date.now()};else if(h.price!==np)HIST[i.id]={price:np,prev:h.price,ts:Date.now()}}});
